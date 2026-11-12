@@ -82,5 +82,28 @@ class HookSkipsExcluded(unittest.TestCase):
         self.assertNotIn("journal", tags)
 
 
+class StatusCheckSkipsExcluded(unittest.TestCase):
+    """Шаблон ADR из умолчаний /doc-init — в exclude; проверка статусов его не трогает."""
+
+    def test_adr_template_not_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / ".claude").mkdir()
+            (root / ".claude" / "doc-config.json").write_text(json.dumps({
+                "docs_dir": "docs",
+                "types": [{"name": "adr", "template": "adr.md",
+                           "path": "docs/decisions/adr-{NNN}-{slug}.md"}],
+                "exclude": ["docs/INDEX.md", "docs/TAGS.md",
+                            "docs/decisions/adr-0000-template.md"],
+            }), encoding="utf-8")
+            (root / "docs" / "decisions").mkdir(parents=True)
+            tpl = (PLUGIN / "templates" / "adr.md").read_text(encoding="utf-8")
+            self.assertIn("[TIER]", tpl)  # иначе тест ничего не проверяет
+            (root / "docs" / "decisions" / "adr-0000-template.md").write_text(tpl, encoding="utf-8")
+            r = subprocess.run([sys.executable, str(PLUGIN / "scripts" / "check_doc_status.py")],
+                               cwd=root, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

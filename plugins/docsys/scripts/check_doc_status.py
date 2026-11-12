@@ -322,6 +322,26 @@ def _is_material(path: Path) -> bool:
     return lib.is_material(rel, _cfg)
 
 
+def _is_excluded(path: Path) -> bool:
+    """Файл из `exclude` — не документ: шаблон ADR, журнал, рабочие материалы.
+
+    Без этого `docs/decisions/adr-0000-template.md` из умолчаний `/doc-init`
+    проверялся бы здесь, хотя сборка и проверка frontmatter его пропускают, —
+    на плейсхолдере `tier: [TIER]` проверка падала.
+    """
+    if _repo_root is None:
+        return False
+    try:
+        rel = path.resolve().relative_to(_repo_root).as_posix()
+    except ValueError:
+        return False
+    return lib._excluded(rel, _cfg)
+
+
+def _skip(path: Path) -> bool:
+    return _is_material(path) or _is_excluded(path)
+
+
 def _cited_status(path: Path) -> str | None:
     if _is_material(path):
         return None
@@ -492,8 +512,8 @@ def collect_files(targets: list[str]) -> list[Path]:
     for t in targets:
         p = Path(t)
         if p.is_dir():
-            files.extend(q for q in sorted(p.rglob("*.md")) if not _is_material(q))
-        elif p.is_file() and p.suffix == ".md" and not _is_material(p):
+            files.extend(q for q in sorted(p.rglob("*.md")) if not _skip(q))
+        elif p.is_file() and p.suffix == ".md" and not _skip(p):
             files.append(p)
     return files
 
