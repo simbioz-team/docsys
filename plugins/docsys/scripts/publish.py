@@ -316,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = lib.load_config(root)
     pcfg = pr.publish_cfg(cfg)
     if not pcfg:
-        print("выгрузка не настроена: в .claude/doc-config.json нет раздела publish")
+        print("выгрузка не настроена: в doc-config.json (.opencode или .claude) нет раздела publish")
         return 0
     if pcfg.get("provider", "gdrive") != "gdrive":
         print(f"поставщик {pcfg.get('provider')!r} не поддерживается; есть только gdrive",

@@ -124,7 +124,7 @@ def check_doc(rel: str, text: str, cfg: dict, today: datetime.date) -> list[Find
     tp = fm.get("type")
     if tp and names and tp not in names:
         out.append(Finding(rel, "type", f"значение {tp!r} не объявлено в конфиге",
-                           f"одно из: {', '.join(names)}, либо добавить тип в .claude/doc-config.json"))
+                           f"одно из: {', '.join(names)}, либо добавить тип в doc-config.json (.opencode или .claude)"))
 
     upd = fm.get("updated")
     if upd:

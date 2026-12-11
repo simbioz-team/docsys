@@ -6,8 +6,8 @@
 # Автоматически, а не напоминанием: сборка детерминирована и быстрая, а реестр,
 # который обновляют по памяти, рано или поздно расходится с документами.
 #
-# No-op, если в проекте нет .claude/doc-config.json: плагин обязан молчать
-# там, где систему документации не разворачивали.
+# No-op, если в проекте нет .opencode/doc-config.json или .claude/doc-config.json:
+# плагин обязан молчать там, где систему документации не разворачивали.
 set -uo pipefail
 
 INPUT=$(cat)
@@ -31,7 +31,7 @@ case "$FILE_PATH" in *.md) ;; *) exit 0 ;; esac
 # cwd, а не CLAUDE_PROJECT_DIR: в worktree-сессии агент работает в своём дереве.
 ROOT="${WORK_DIR:-}"
 [ -z "$ROOT" ] && ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
-[ -f "$ROOT/.claude/doc-config.json" ] || exit 0
+[ -f "$ROOT/.opencode/doc-config.json" ] || [ -f "$ROOT/.claude/doc-config.json" ] || exit 0
 
 # Документ ли это: под docs_dir либо по шаблону extra_roots (`specs/*/spec.md`),
 # и не в exclude.

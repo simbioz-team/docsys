@@ -13,7 +13,9 @@ import pathlib
 import re
 from typing import Any
 
-CONFIG_REL = ".claude/doc-config.json"
+CONFIG_RELS = (".opencode/doc-config.json", ".claude/doc-config.json")
+"""Где искать конфиг: сначала OpenCode, затем Claude Code."""
+CONFIG_REL = CONFIG_RELS[0]
 
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 SCALAR = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$")
@@ -43,15 +45,15 @@ def find_root(start: pathlib.Path | None = None) -> pathlib.Path:
     """Корень проекта: ближайший каталог вверх, где есть конфиг или .git."""
     cur = (start or pathlib.Path.cwd()).resolve()
     for d in [cur, *cur.parents]:
-        if (d / CONFIG_REL).exists() or (d / ".git").exists():
+        if any((d / rel).exists() for rel in CONFIG_RELS) or (d / ".git").exists():
             return d
     return cur
 
 
 def load_config(root: pathlib.Path) -> dict[str, Any]:
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))  # глубокая копия
-    p = root / CONFIG_REL
-    if p.exists():
+    p = next((root / rel for rel in CONFIG_RELS if (root / rel).exists()), None)
+    if p is not None:
         user = json.loads(p.read_text(encoding="utf-8"))
         for k, v in user.items():
             if isinstance(v, dict) and isinstance(cfg.get(k), dict):
