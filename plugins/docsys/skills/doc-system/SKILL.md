@@ -21,7 +21,7 @@ CLAUDE.md / AGENTS.md  (всегда)  →  docs/INDEX.md  (по задаче)  
 ## Где лежат документы
 
 Документ — `.md` под `docs_dir` (обычно `docs/`) **или** файл, отвечающий
-шаблону из `extra_roots` в `.claude/doc-config.json`:
+шаблону из `extra_roots` в `doc-config.json` (`.opencode/` или `.claude/`):
 
 ```json
 "docs_dir": "docs",
@@ -49,7 +49,7 @@ CLAUDE.md / AGENTS.md  (всегда)  →  docs/INDEX.md  (по задаче)  
 ---
 title: Доменная модель
 scope: product          # product | meta
-type: overview          # из types[] в .claude/doc-config.json
+type: overview          # из types[] в doc-config.json (.opencode или .claude)
 tier: foundation        # foundation | feature | feature-derived | (нет поля)
 status: active          # active | draft | deprecated | superseded | archived
 updated: 2026-09-19
@@ -74,7 +74,7 @@ summary: Справочник таблиц доменной модели — 100
 
 ### type
 
-Задаётся в `.claude/doc-config.json`. Тип определяет шаблон и путь размещения.
+Задаётся в `doc-config.json` (`.opencode/` или `.claude/`). Тип определяет шаблон и путь размещения.
 
 ### tier
 
@@ -154,7 +154,7 @@ frontmatter, — предупреждение: статус живёт во fron
 | `links` | ссылка не открывается; ссылки в `specs/` проверяются, когда `specs` — доп. корень | да, с храповиком |
 | `freshness` | документ отстал от кода, который описывает | нет, отчёт |
 
-**Храповик ссылок** (`.claude/doc-links-baseline.json`): известные битые ссылки не
+**Храповик ссылок** (`.opencode/doc-links-baseline.json` или `.claude/`): известные битые ссылки не
 блокируют работу, но множество может только сокращаться. Новая битая ссылка —
 ошибка. Так живой проект с накопленным долгом можно поставить под проверку, не
 останавливая работу.

@@ -22,7 +22,8 @@
     честнее ложной тревоги по догадке о том, что он описывает.
 
 Отчёт, не гейт: отставание — повод посмотреть, а не запрет коммита. `--strict` делает
-превышение порога ошибкой; порог — `max_lag_days` в `.claude/doc-freshness.json`.
+превышение порога ошибкой; порог — `max_lag_days` в `doc-freshness.json`
+(`.opencode/` или `.claude/`).
 
 Usage:
     python3 scripts/check_doc_freshness.py           # отчёт (только отставшие)
@@ -50,9 +51,10 @@ import docs_lib as _docs_lib
 
 # Корень проекта НЕ выводится из места скрипта: внутри плагина он лежит вне
 # проверяемого репозитория. Ищем вверх от текущей директории по .git или
-# .claude/doc-config.json.
+# doc-config.json (.opencode или .claude).
 ROOT = _docs_lib.find_root()
-CONFIG_REL = ".claude/doc-freshness.json"
+CONFIG_RELS = (".opencode/doc-freshness.json", ".claude/doc-freshness.json")
+CONFIG_REL = CONFIG_RELS[0]
 
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 COVERS = re.compile(r"^related_code:\s*$", re.M)
@@ -61,7 +63,7 @@ SKIP_DIRS = {"node_modules", "__pycache__", ".git", ".venv"}
 
 
 def load_config(root: pathlib.Path = ROOT) -> dict:
-    path = root / CONFIG_REL
+    path = next((root / rel for rel in CONFIG_RELS if (root / rel).is_file()), root / CONFIG_REL)
     if not path.is_file():
         return {"max_lag_days": 30}
     try:

@@ -33,6 +33,14 @@ ROOT="${WORK_DIR:-}"
 [ -z "$ROOT" ] && ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
 [ -f "$ROOT/.opencode/doc-config.json" ] || [ -f "$ROOT/.claude/doc-config.json" ] || exit 0
 
+# Корень плагина: в Claude его даёт CLAUDE_PLUGIN_ROOT, в OpenCode — расположение
+# самого скрипта. Без этого пути не найти docs_lib и publish.py.
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-}"
+if [ -z "$PLUGIN_ROOT" ]; then
+  PLUGIN_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+fi
+export CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT"
+
 # Документ ли это: под docs_dir либо по шаблону extra_roots (`specs/*/spec.md`),
 # и не в exclude.
 # Решает docs_lib — тот же разбор шаблонов, что у сборки реестров: два
@@ -57,7 +65,7 @@ PUBLISH_REL=$(printf '%s\n' "$IS_DOC" | sed -n 2p)
 IS_DOC=$(printf '%s\n' "$IS_DOC" | sed -n 1p)
 [ -n "$IS_DOC" ] || exit 0
 
-OUT=$(cd "$ROOT" && python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py" 2>&1)
+OUT=$(cd "$ROOT" && python3 "${PLUGIN_ROOT}/scripts/rebuild_registries.py" 2>&1)
 case "$OUT" in
   *перестроено*) echo "$OUT" ;;   # в контекст попадёт только факт пересборки
 esac
@@ -77,6 +85,6 @@ fi
 # В фоне и без ожидания: сеть не должна держать агента. Нет входа в Google —
 # publish.py выходит молча, итог не пишет.
 LOG="${GIT_DIR:-${TMPDIR:-/tmp}}/docsys-publish.log"
-(cd "$ROOT" && nohup python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" \
+(cd "$ROOT" && nohup python3 "${PLUGIN_ROOT}/scripts/publish.py" \
    --path "$PUBLISH_REL" >> "$LOG" 2>&1 &) >/dev/null 2>&1
 exit 0
